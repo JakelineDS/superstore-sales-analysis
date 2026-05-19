@@ -1,0 +1,155 @@
+CREATE DATABASE superstore_db;
+use superstore_db;
+
+SELECT *
+FROM superstore_sales
+LIMIT 10;
+
+-- Estructura de tablas
+DESCRIBE superstore_sales;
+
+-- Limpieza de datos - Renombrar columnas
+ALTER TABLE superstore_sales
+CHANGE `Order ID` order_id TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Order Date` order_date TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Ship Date` ship_date TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Row ID` row_id TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Ship Mode` ship_mode TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Customer ID` customer_id TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Customer Name` customer_name TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Postal Code` postal_code TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Product ID` product_id TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Product Name` product_name TEXT;
+ALTER TABLE superstore_sales
+CHANGE `Sub-Category` sub_category TEXT;
+
+-- Revisar datos nulos
+SELECT *
+FROM superstore_sales
+WHERE customer_name IS NULL;
+
+SELECT *
+FROM superstore_sales
+WHERE sales IS NULL;
+
+SELECT *
+FROM superstore_sales
+WHERE profit IS NULL;
+
+SELECT *
+FROM superstore_sales
+WHERE category IS NULL;
+
+-- Verificamos duplicados
+SELECT order_id, COUNT(*)
+FROM superstore_sales
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+
+-- Revisamos rangos raros
+SELECT MIN(sales), MAX(sales)
+FROM superstore_sales;
+
+SELECT MIN(profit), MAX(profit)
+FROM superstore_sales;
+
+-- Convertimos fechas
+SELECT order_date
+FROM superstore_sales
+LIMIT 5;
+
+-- Queries
+-- 	Query 1: Ventas totales
+SELECT SUM(sales) AS total_sales
+FROM superstore_sales;
+
+-- Query 2: Ganancia total
+SELECT SUM(profit) AS total_profit
+FROM superstore_sales;
+
+-- Query 3: Ventas por categoria
+SELECT 
+    category,
+    ROUND(SUM(sales), 2) AS total_sales
+FROM superstore_sales
+GROUP BY category
+ORDER BY total_sales DESC;
+
+-- Query 4: Subcategorias mas rentables
+SELECT 
+    sub_category,
+    ROUND(SUM(profit), 2) AS total_profit
+FROM superstore_sales
+GROUP BY sub_category
+ORDER BY total_profit DESC;
+
+-- Query 5: Clientes que mas gastaron
+SELECT 
+    customer_name,
+    ROUND(SUM(sales), 2) AS total_spent
+FROM superstore_sales
+GROUP BY customer_name
+ORDER BY total_spent DESC
+LIMIT 10;
+
+-- Query 6: Regiones con mas ventas
+SELECT 
+    region,
+    ROUND(SUM(sales), 2) AS total_sales
+FROM superstore_sales
+GROUP BY region
+ORDER BY total_sales DESC;
+
+-- Query 7: Productos mas vendidos
+SELECT 
+    product_name,
+    COUNT(*) AS total_orders
+FROM superstore_sales
+GROUP BY product_name
+ORDER BY total_orders DESC
+LIMIT 10;
+
+-- Query 8: Promedio de ventas
+SELECT ROUND(AVG(sales), 2) AS average_sales
+FROM superstore_sales;
+
+-- Query 9: Pedidos con perdidas
+SELECT *
+FROM superstore_sales
+WHERE profit < 0;
+
+-- Query 10: Ciudades con mayores ganancias
+SELECT 
+    city,
+    ROUND(SUM(profit), 2) AS total_profit
+FROM superstore_sales
+GROUP BY city
+ORDER BY total_profit DESC
+LIMIT 10;
+
+-- Query 11: Categorias con promedio de ventas alto
+SELECT 
+    category,
+    ROUND(AVG(sales), 2) AS avg_sales
+FROM superstore_sales
+GROUP BY category
+HAVING AVG(sales) > 200;
+
+-- Query 12: Productos con ventas superiores al promedio
+SELECT 
+    product_name,
+    sales
+FROM superstore_sales
+WHERE sales > (
+    SELECT AVG(sales)
+    FROM superstore_sales
+);
