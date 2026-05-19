@@ -1,0 +1,180 @@
+-- Básicas 
+-- 1. Mostrar todos los datos
+SELECT *
+FROM superstore_sales;
+-- 2. Mostrar solo algunas columnas
+SELECT customer_name, sales, profit
+FROM superstore_sales;
+-- 3. Filtrar ventas mayores a 500
+SELECT *
+FROM superstore_sales
+WHERE sales > 500;
+-- 4. Filtrar una categoría específica
+SELECT *
+FROM superstore_sales
+WHERE category = 'Technology';
+-- 5. Ordenar ventas de mayor a menor
+SELECT customer_name, sales
+FROM superstore_sales
+ORDER BY sales DESC;
+-- 6. Mostrar los primeros 10 registros
+SELECT *
+FROM superstore_sales
+LIMIT 10;
+-- 7. Buscar clientes que comiencen con "A"
+SELECT *
+FROM superstore_sales
+WHERE customer_name LIKE 'A%';
+-- 8. Buscar ciudades que contengan "York"
+SELECT *
+FROM superstore_sales
+WHERE city LIKE '%York%';
+-- 9. Mostrar pedidos con pérdidas
+SELECT *
+FROM superstore_sales
+WHERE profit < 0;
+-- 10. Mostrar ventas entre 100 y 500
+SELECT *
+FROM superstore_sales
+WHERE sales BETWEEN 100 AND 500;
+
+-- Intermedias
+-- 1. Ventas totales por categoría
+SELECT category,
+       ROUND(SUM(sales),2) AS total_sales
+FROM superstore_sales
+GROUP BY category;
+-- 2. Ganancia promedio por categoría
+SELECT category,
+       ROUND(AVG(profit),2) AS avg_profit
+FROM superstore_sales
+GROUP BY category;
+-- 3. Cantidad de pedidos por región
+SELECT region,
+       COUNT(order_id) AS total_orders
+FROM superstore_sales
+GROUP BY region;
+-- 4. Clientes que realizaron más de 10 pedidos
+SELECT customer_name,
+       COUNT(order_id) AS total_orders
+FROM superstore_sales
+GROUP BY customer_name
+HAVING COUNT(order_id) > 10;
+-- 5. Top 10 clientes con mayor gasto
+SELECT customer_name,
+       ROUND(SUM(sales),2) AS total_spent
+FROM superstore_sales
+GROUP BY customer_name
+ORDER BY total_spent DESC
+LIMIT 10;
+-- 6. Productos más vendidos
+SELECT product_name,
+       COUNT(*) AS total_sales
+FROM superstore_sales
+GROUP BY product_name
+ORDER BY total_sales DESC
+LIMIT 10;
+-- 7. Regiones con ganancias positivas
+SELECT region,
+       ROUND(SUM(profit),2) AS total_profit
+FROM superstore_sales
+GROUP BY region
+HAVING SUM(profit) > 0;
+-- 8. Cantidad de clientes únicos por región
+SELECT region,
+       COUNT(DISTINCT customer_name) AS unique_customers
+FROM superstore_sales
+GROUP BY region;
+-- 9. Promedio de ventas por subcategoría
+SELECT sub_category,
+       ROUND(AVG(sales),2) AS avg_sales
+FROM superstore_sales
+GROUP BY sub_category
+ORDER BY avg_sales DESC;
+-- 10. Ciudades con más pedidos
+SELECT city,
+       COUNT(order_id) AS total_orders
+FROM superstore_sales
+GROUP BY city
+ORDER BY total_orders DESC
+LIMIT 10;
+
+-- Avanzadas
+-- 1. Productos con ventas superiores al promedio
+SELECT product_name, sales
+FROM superstore_sales
+WHERE sales > (
+    SELECT AVG(sales)
+    FROM superstore_sales
+);
+-- 2. Clientes que gastaron más que el promedio total
+SELECT customer_name,
+       ROUND(SUM(sales),2) AS total_spent
+FROM superstore_sales
+GROUP BY customer_name
+HAVING SUM(sales) > (
+    SELECT AVG(sales)
+    FROM superstore_sales
+);
+-- 3. Producto con mayor ganancia
+SELECT product_name,
+       SUM(profit) AS total_profit
+FROM superstore_sales
+GROUP BY product_name
+ORDER BY total_profit DESC
+LIMIT 1;
+-- 4. Categorías con ventas mayores al promedio
+SELECT category,
+       SUM(sales) AS total_sales
+FROM superstore_sales
+GROUP BY category
+HAVING SUM(sales) > (
+    SELECT AVG(sales)
+    FROM superstore_sales
+);
+-- 5. Pedidos con la venta más alta
+SELECT *
+FROM superstore_sales
+WHERE sales = (
+    SELECT MAX(sales)
+    FROM superstore_sales
+);
+-- 6. Ciudades con ganancias menores a 0
+SELECT city,
+       ROUND(SUM(profit),2) AS total_profit
+FROM superstore_sales
+GROUP BY city
+HAVING SUM(profit) < 0;
+-- 7. Top 5 subcategorías más rentables
+SELECT sub_category,
+       ROUND(SUM(profit),2) AS total_profit
+FROM superstore_sales
+GROUP BY sub_category
+ORDER BY total_profit DESC
+LIMIT 5;
+-- 8. Clientes con más pedidos que el promedio
+SELECT customer_name,
+       COUNT(order_id) AS total_orders
+FROM superstore_sales
+GROUP BY customer_name
+HAVING COUNT(order_id) > (
+    SELECT AVG(order_count)
+    FROM (
+        SELECT COUNT(order_id) AS order_count
+        FROM superstore_sales
+        GROUP BY customer_name
+    ) AS avg_orders
+);
+-- 9. Región con mayores ventas
+SELECT region,
+       ROUND(SUM(sales),2) AS total_sales
+FROM superstore_sales
+GROUP BY region
+ORDER BY total_sales DESC
+LIMIT 1;
+-- 10. Productos con pérdidas
+SELECT product_name,
+       ROUND(SUM(profit),2) AS total_profit
+FROM superstore_sales
+GROUP BY product_name
+HAVING SUM(profit) < 0;
